@@ -1306,9 +1306,12 @@ bool GameTreeRep::IsPerfectRecall() const
     return true;
   }
 
+  // Perfect recall is a property of the personal players only: an event (chance information set)
+  // whose members follow different chance actions does not make the game one of imperfect recall.
   return std::all_of(m_ownPriorActionInfo->infoset_map.cbegin(),
-                     m_ownPriorActionInfo->infoset_map.cend(),
-                     [](const auto &pair) { return pair.second.size() <= 1; });
+                     m_ownPriorActionInfo->infoset_map.cend(), [](const auto &pair) {
+                       return pair.first->m_player->IsChance() || pair.second.size() <= 1;
+                     });
 }
 
 bool GameTreeRep::HasPerfectRecall(const GamePlayer &p_player) const

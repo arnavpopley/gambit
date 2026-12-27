@@ -124,6 +124,22 @@ def test_has_perfect_recall_trivial_game():
     assert game.has_perfect_recall("Bob")
 
 
+def test_is_perfect_recall_ignores_events():
+    """An event whose members follow different chance actions does not affect perfect recall,
+    which is a property of the personal players only.
+    """
+    half = gbt.Rational(1, 2)
+    game = gbt.ExtensiveGame(players=["Alice", "Bob"])
+    game.append_event(gbt.H.path(), {"H": half, "T": half})
+    game.append_event(gbt.H.path(...), {"h": half, "t": half})
+    game.append_move(gbt.H.plays, "Alice", ["U", "D"])
+    game.append_move(gbt.H.plays, "Bob", ["L", "R"])
+    assert all(game.has_perfect_recall(player) for player in game.get_players())
+    assert game.is_perfect_recall()
+    # Solvers which require perfect recall accept the game
+    assert gbt.nash.enumpure_solve(game).equilibria is not None
+
+
 def test_getting_payoff_by_label_string():
     game = games.read_from_file("mutation/two_player_tree.efg")
     s1 = game.get_strategies("Player 1")
